@@ -1,5 +1,5 @@
 # Uncomment the next line to define a global platform for your project
- platform :ios, '12.0'
+ platform :ios, '15.0'
 
 target 'TRTC-API-Example-OC' do
   # Comment the next line if you don't want to use dynamic frameworks
@@ -7,7 +7,7 @@ target 'TRTC-API-Example-OC' do
 
   # Pods for TRTC-API-Example-OC
   pod 'TXLiteAVSDK_TRTC'
-  pod 'FaceBeauty','5.0.0'
+  pod 'FaceBeauty','5.3.0'
 end
 
 target 'TXReplayKit_Screen' do

@@ -34,7 +34,8 @@ _中文 | [English](README.md)_
   
 
 ## 环境准备
-- Xcode 11.0及以上版本
+- Xcode 14.0及以上版本
+- iOS 15.0及以上（集成 FaceBeauty SDK 5.3.0）
 - 请确保您的项目已设置有效的开发者签名
  
 
@@ -80,6 +81,6 @@ _中文 | [English](README.md)_
 >正确的 UserSig 签发方式请参见 [服务端生成 UserSig](https://cloud.tencent.com/document/product/647/17275#Server)。
 
 ### 编译运行
-使用 XCode（11.0及以上的版本）打开源码目录下的 TRTC-API-Example-OC.xcodeproj
+使用 XCode（14.0及以上的版本）打开源码目录下的 TRTC-API-Example-OC.xcodeproj
 > 上述流程并没有解答您的疑问，你可以[点击此处](https://wj.qq.com/s2/8393513/f442/)反馈，我们的**工程师妹子**会尽快处理！
 

@@ -32,7 +32,8 @@ This demo covers the following features (click to view the details of a feature)
   - [Third-Party Beauty Filters](./Advanced/ThirdBeauty)
 
 ## Environment Requirements
-- Xcode 11.0 and above
+- Xcode 14.0 and above
+- iOS 15.0 or later (FaceBeauty SDK 5.3.0 integrated)
 - Please make sure that your project has set a valid developer signature
 
 
@@ -70,7 +71,7 @@ For detailed instructions, see [CDN Relayed Live Streaming](https://www.tencentc
 
 
 ### Compiling and running the project
-Use XCode (11.0 and above) to open TRTC-API-Example-OC.xcodeproj in the source directory
+Use XCode (14.0 and above) to open TRTC-API-Example-OC.xcodeproj in the source directory
 
 
 ## Contact Us
