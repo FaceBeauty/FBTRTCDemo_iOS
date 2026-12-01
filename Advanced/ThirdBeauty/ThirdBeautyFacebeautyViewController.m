@@ -58,6 +58,7 @@ static const NSInteger RemoteUserMaxNum = 6;
 @property (strong, nonatomic) NSMutableOrderedSet *remoteUserIdSet;
 
 @property (nonatomic, assign) BOOL isRenderInit;
+@property (nonatomic, strong) UISegmentedControl *effectSwitch;
 
 @end
 
@@ -81,15 +82,44 @@ static const NSInteger RemoteUserMaxNum = 6;
     
     //todo --- facebeauty start ---
     [[FBUIManager shareManager] loadToWindowDelegate:nil];
-//    [[FBUIManager shareManager] showBeautyView];
+    [self setupEffectSwitch];
     //todo --- facebeauty end ---
     
     //todo --- facebeauty start ---
     [self.trtcCloud setLocalVideoProcessDelegete:self pixelFormat:TRTCVideoPixelFormat_Texture_2D bufferType:TRTCVideoBufferType_Texture];
-//    [self.view addSubview:[FBUIManager shareManager].defaultButton];
-    [[FBUIManager shareManager] showBeautyView];
+    [[FBUIManager shareManager] showBeautyView];//美颜，美型，滤镜（默认）
     
     //todo --- facebeauty end ---
+}
+
+- (void)setupEffectSwitch {
+    BOOL isChinese = [[[NSLocale preferredLanguages] firstObject] hasPrefix:@"zh"];
+    NSArray *items = isChinese ? @[@"美颜", @"轻彩妆", @"贴纸"] : @[@"Beauty", @"Light Makeup", @"Sticker"];
+    UISegmentedControl *control = [[UISegmentedControl alloc] initWithItems:items];
+    control.selectedSegmentIndex = 0;
+    control.frame = CGRectMake(16, 80, 240, 32);
+    control.autoresizingMask = UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleBottomMargin;
+    [control addTarget:self action:@selector(onEffectSwitchChanged:) forControlEvents:UIControlEventValueChanged];
+    [self.view addSubview:control];
+    self.effectSwitch = control;
+}
+
+- (void)onEffectSwitchChanged:(UISegmentedControl *)sender {
+    switch (sender.selectedSegmentIndex) {
+        case 0:
+            [[FaceBeauty shareInstance] setARItem:FBItemSticker name:@""];
+            [[FaceBeauty shareInstance] setStyle:@"" value:0];
+            [[FBUIManager shareManager] showBeautyView];
+            break;
+        case 1:
+            [[FBUIManager shareManager] showLightMakeupView];
+            break;
+        case 2:
+            [[FBUIManager shareManager] showARItemView:FBItemSticker];
+            break;
+        default:
+            break;
+    }
 }
 
 -(void)viewWillAppear:(BOOL)animated{
@@ -231,8 +261,11 @@ static const NSInteger RemoteUserMaxNum = 6;
         [[FaceBeauty shareInstance] releaseTextureRenderer];
         _isRenderInit = [[FaceBeauty shareInstance] initTextureRenderer:(int)srcFrame.width height:(int)srcFrame.height rotation:FBRotationClockwise0 isMirror:YES maxFaces:5];
     }
-    GLuint dstTextureId = [[FaceBeauty shareInstance] processTexture:srcFrame.textureId];
-    dstFrame.textureId = dstTextureId;
+    // 渲染器初始化失败时透传原纹理，避免 SDK 内部状态异常导致崩溃
+    if (_isRenderInit) {
+        GLuint dstTextureId = [[FaceBeauty shareInstance] processTexture:srcFrame.textureId];
+        dstFrame.textureId = dstTextureId;
+    }
     //todo --- facebeauty end ---
     
     return 0;

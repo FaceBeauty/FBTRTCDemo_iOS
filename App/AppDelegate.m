@@ -36,9 +36,9 @@
     NSLog(@"当前FaceBeauty版本 %@", version ?: @"");
 
     # error 需要FaceBeauty appid，与包名应用名绑定，请联系商务获取
-    if (isResourceCopied) {
-        [[FaceBeauty shareInstance] initFaceBeauty:@"YOUR_APP_ID" withDelegate:nil];
-    }
+    NSLog(@"FaceBeauty 资源拷贝结果: %@", isResourceCopied ? @"成功" : @"失败或已存在");
+    // 资源拷贝失败只影响素材，不能跳过鉴权，否则处理视频帧时 SDK 未初始化会崩溃
+    [[FaceBeauty shareInstance] initFaceBeauty:@"YOUR_APP_ID" withDelegate:nil];
     //todo --- facebeauty end ---
     return YES;
 }

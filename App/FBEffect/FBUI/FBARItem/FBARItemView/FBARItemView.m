@@ -119,13 +119,10 @@ NSString *waterMarkPath = @"";
     if (type == FBItemWatermark) {
         return;
     }
-//    if (type == FBItemSticker) {
-//        self.listArr  = [[FBTool jsonModeForPath:[[[FaceBeauty shareInstance] getARItemPathBy:0] stringByAppendingFormat:@"sticker_config.json"] withKey:@"sticker"] mutableCopy];
-//    }else if(type == FBItemMask){
-//        self.listArr  = [[FBTool jsonModeForPath:[[[FaceBeauty shareInstance] getARItemPathBy:1] stringByAppendingFormat:@"mask_config.json"] withKey:@"mask"] mutableCopy];
-//    }else
     NSArray *arr = @[];
-        if(type == FBItemGift){
+    if (type == FBItemSticker) {
+        arr = [[FBTool jsonModeForPath:[[[FaceBeauty shareInstance] getARItemPathBy:FBItemSticker] stringByAppendingFormat:@"sticker_config.json"] withKey:@"sticker"] mutableCopy];
+    }else if(type == FBItemGift){
             arr = [[FBTool jsonModeForPath:[[[FaceBeauty shareInstance] getARItemPathBy:FBItemGift] stringByAppendingFormat:@"gift_config.json"] withKey:@"gift"] mutableCopy];
         self.listArr  = @[
             @{
@@ -150,10 +147,10 @@ NSString *waterMarkPath = @"";
 #pragma mark - 懒加载
 - (NSArray *)listArr{
     _listArr = @[
-//        @{
-//            @"name": [FBTool isCurrentLanguageChinese] ? @"贴纸" : @"Sticker",
-//            @"classify": [FBTool jsonModeForPath:arItemPath withKey:@"fb_sticker"]
-//        },
+        @{
+            @"name": [FBTool isCurrentLanguageChinese] ? @"贴纸" : @"Sticker",
+            @"classify": [FBTool jsonModeForPath:arItemPath withKey:@"sticker"]
+        },
 //        @{
 //            @"name": [FBTool isCurrentLanguageChinese] ? @"面具" : @"Mask",
 //            @"classify": [FBTool jsonModeForPath:maskPath withKey:@"fb_mask"]

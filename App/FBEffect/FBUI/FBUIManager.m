@@ -240,7 +240,7 @@
                     [weakSelf showFilterView];
                     break;
                 case 2:
-//                    [weakSelf showARItemView];
+                    [weakSelf showARItemView:FBItemSticker];
                     break;
                 case 3:
                     [weakSelf showMattingView:FBMattingTypeSegmentation];
@@ -386,6 +386,26 @@
     [self.delegate didClickCameraCaptureButton];
 }
 
+// 收起其他效果面板，避免多个面板叠加（轻彩妆与贴纸互斥）
+// 首次进入时多数面板 ivar 尚未创建，不能用数组字面量，nil 会直接抛异常
+- (void)dismissOtherPanels{
+    NSMutableArray *panels = [NSMutableArray array];
+    if (_beautyView) [panels addObject:_beautyView];
+    if (_itemView) [panels addObject:_itemView];
+    if (_hairView) [panels addObject:_hairView];
+    if (_lightMakeupView) [panels addObject:_lightMakeupView];
+    if (_makeupView) [panels addObject:_makeupView];
+    if (_bodyView) [panels addObject:_bodyView];
+    if (_gestureView) [panels addObject:_gestureView];
+    if (_mattingView) [panels addObject:_mattingView];
+    if (_filterViewEffect) [panels addObject:_filterViewEffect];
+    if (_filterViewFunny) [panels addObject:_filterViewFunny];
+    if (_fbStickerView) [panels addObject:_fbStickerView];
+    for (UIView *panel in panels) {
+        panel.frame = CGRectMake(0, FBScreenHeight, FBScreenWidth, panel.frame.size.height);
+    }
+}
+
 // MARK: --弹出美颜功能选择UI--
 - (void)showOptionalView{
     
@@ -408,6 +428,8 @@
 
 // MARK: --直接弹出美颜--
 - (void)showBeautyView{
+    // 首次进入只收起其他面板，不调用 SDK 效果接口，避免在鉴权完成前触发
+    [self dismissOtherPanels];
     if(![self.superWindow.subviews containsObject:self.beautyView]){
         [self.superWindow addSubview:self.beautyView];
         // 避免在白色主题下重置所有参数后再弹出时回到初始化状态
@@ -426,8 +448,8 @@
     [UIView animateWithDuration:0.3 animations:^{
         self.beautyView.frame = CGRectMake(0, FBScreenHeight - (kBeautyViewHeight+kSafeAreaBottom), FBScreenWidth, kBeautyViewHeight+kSafeAreaBottom);
     }completion:^(BOOL finished) {
-//        self.showStatus = ShowBeauty;
-//        [self cameraButtonShow:self.showStatus];
+        self.showStatus = ShowBeauty;
+        [self cameraButtonShow:self.showStatus];
 //        self.exitTapView.frame = CGRectMake(0, 0, FBScreenWidth, FBScreenHeight - (FBHeight(236)+kSafeAreaBottom)));
         self.exitEnable = true;
     }];
@@ -486,12 +508,15 @@
  }
 // MARK: --直接弹出轻彩妆--
  - (void)showLightMakeupView{
+     // 轻彩妆与贴纸互斥：先关闭贴纸并收起其他面板
+     [[FaceBeauty shareInstance] setARItem:FBItemSticker name:@""];
+     [self dismissOtherPanels];
      if(![self.superWindow.subviews containsObject:self.lightMakeupView]){
          [self.superWindow addSubview:self.lightMakeupView];
          // 避免在白色主题下重置所有参数后再弹出时回到初始化状态
-//         if (self.themeWhite) {
-//             self.lightMakeupView.isThemeWhite = YES;
-//         }
+         if (self.themeWhite) {
+             self.lightMakeupView.isThemeWhite = YES;
+         }
      }
      self.exitTapView.hidden = NO;
      self.superWindow.hidden = NO;
@@ -503,7 +528,7 @@
      [UIView animateWithDuration:0.3 animations:^{
          self.lightMakeupView.frame = CGRectMake(0, FBScreenHeight - (kHairViewHeight+kSafeAreaBottom), FBScreenWidth, kHairViewHeight+kSafeAreaBottom);
      }completion:^(BOOL finished) {
-         self.showStatus = ShowHair;
+         self.showStatus = ShowLightMakeup;
          [self cameraButtonShow:self.showStatus];
 //         self.exitTapView.frame = CGRectMake(0, 0, FBScreenWidth, FBScreenHeight - (FBHeight(236)+kSafeAreaBottom));
          self.exitEnable = true;
@@ -511,6 +536,11 @@
  }
 // MARK: --直接弹出AR道具--
 - (void)showARItemView:(FBARItemTypes)type{
+    // 贴纸与轻彩妆互斥：先关闭轻彩妆并收起其他面板
+    if (type == FBItemSticker) {
+        [[FaceBeauty shareInstance] setStyle:@"" value:0];
+    }
+    [self dismissOtherPanels];
     
     if (self.itemView) {
         [self.itemView removeFromSuperview];
@@ -847,6 +877,13 @@
 //                [UIView animateWithDuration:0.3 animations:^{
 //                    self.makeupView.frame = CGRectMake(0,FBScreenHeight, FBScreenWidth, FBHeight(236)+kSafeAreaBottom);
 //                }completion:nil];
+            }
+                break;
+            case ShowLightMakeup:
+            {
+                [UIView animateWithDuration:0.3 animations:^{
+                    self.lightMakeupView.frame = CGRectMake(0, FBScreenHeight, FBScreenWidth, kHairViewHeight+kSafeAreaBottom);
+                }completion:nil];
             }
                 break;
             case ShowHair:

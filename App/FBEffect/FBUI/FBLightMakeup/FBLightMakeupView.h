@@ -15,6 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 // 滑动条相关View
 @property (nonatomic, strong) FBSliderRelatedView *sliderRelatedView;
+@property (nonatomic, assign) BOOL isThemeWhite;
 @end
 
 NS_ASSUME_NONNULL_END

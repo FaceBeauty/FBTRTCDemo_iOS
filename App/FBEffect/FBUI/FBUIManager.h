@@ -24,6 +24,7 @@ typedef NS_ENUM(NSInteger, ShowStatus) {
     ShowBody        = 9,
     ShowFBFun       = 10,
     ShowOnlyMenu    = 11,
+    ShowLightMakeup = 12,
 };
 
 @protocol FBUIManagerDelegate <NSObject>
